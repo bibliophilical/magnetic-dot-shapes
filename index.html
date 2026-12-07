@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marblestic 14×19 Magnetic Dot Pattern Studio</title>
+  <style>
+    :root {
+      --toy-yellow: #facc15;
+      --toy-yellow-dark: #ca8a04;
+      --toy-yellow-light: #fef08a;
+      --board-white: #f8fafc;
+      --indent-bg: #e2e8f0;
+      --indent-shadow: #cbd5e1;
+      --bg-page: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --dot-blue: #1d4ed8;
+      --dot-blue-hi: #60a5fa;
+      --dot-red: #dc2626;
+      --dot-red-hi: #f87171;
+      --dot-yellow: #eab308;
+      --dot-yellow-hi: #fef08a;
+      --dot-green: #16a34a;
+      --dot-green-hi: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: var(--toy-yellow);
+      border: 2px solid var(--toy-yellow-dark);
+      color: #1e293b;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 0 var(--toy-yellow-dark);
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 8px 14px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-main);
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    button.primary {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #1e40af;
+    }
+
+    button.primary:hover {
+      background: #1e40af;
+    }
+
+    button.active-pill {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 20px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      flex: 1;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 110px);
+      overflow: hidden;
+    }
+
+    @media (max-width: 980px) {
+      .sidebar {
+        max-height: 440px;
+      }
+    }
+
+    .sidebar-top {
+      padding: 14px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+
+    .filter-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .filter-tabs button {
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: #1d4ed8;
+    }
+
+    .pattern-list {
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .pattern-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      background: #ffffff;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .pattern-card:hover {
+      border-color: #93c5fd;
+      background: #f8fafc;
+    }
+
+    .pattern-card.selected {
+      border-color: #1d4ed8;
+      background: #eff6ff;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.12);
+    }
+
+    .mini-canvas {
+      border-radius: 6px;
+      border: 2px solid var(--toy-yellow-dark);
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .pattern-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .pattern-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }
+
+    .pattern-counts {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .exact-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    /* Main Board Stage */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .inventory-bar {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .inventory-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .inv-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .inv-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .control-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .paint-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .paint-btn.active-paint {
+      outline: 2px solid #0f172a;
+      background: #f1f5f9;
+    }
+
+    /* Authentic Yellow Marblestic Frame */
+    .toy-wrapper {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: auto;
+    }
+
+    .toy-frame {
+      background: linear-gradient(145deg, #fde047, #facc15 55%, #eab308);
+      border: 4px solid #ca8a04;
+      border-radius: 22px;
+      padding: 18px 22px 24px 22px;
+      box-shadow:
+        0 14px 28px rgba(15, 23, 42, 0.14),
+        inset 0 3px 6px rgba(255, 255, 255, 0.65),
+        inset 0 -4px 8px rgba(161, 98, 7, 0.35);
+      user-select: none;
+    }
+
+    .toy-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 14px;
+    }
+
+    .jp-logo-plate {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 4px 14px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+    }
+
+    .jp-logo-plate span:nth-child(1) { color: #dc2626; }
+    .jp-logo-plate span:nth-child(2) { color: #eab308; }
+    .jp-logo-plate span:nth-child(3) { color: #1d4ed8; }
+    .jp-logo-plate span:nth-child(4) { color: #16a34a; }
+    .jp-logo-plate span:nth-child(5) { color: #dc2626; }
+    .jp-logo-plate span:nth-child(6) { color: #eab308; }
+    .jp-logo-plate span:nth-child(7) { color: #1d4ed8; }
+    .jp-logo-plate span:nth-child(8) { color: #1d4ed8; }
+
+    .pen-tray {
+      flex: 1;
+      height: 30px;
+      background: linear-gradient(180deg, #ca8a04, #eab308);
+      border-radius: 8px;
+      box-shadow: inset 0 3px 6px rgba(113, 63, 18, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #713f12;
+    }
+
+    .grid-container {
+      background: var(--board-white);
+      border: 3px solid #94a3b8;
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: inset 0 3px 8px rgba(15, 23, 42, 0.15);
+    }
+
+    .grid-with-axes {
+      display: grid;
+      grid-template-columns: 24px repeat(19, 32px);
+      grid-template-rows: 22px repeat(14, 32px);
+      gap: 4px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .hide-axes .grid-with-axes {
+      grid-template-columns: repeat(19, 32px);
+      grid-template-rows: repeat(14, 32px);
+    }
+
+    .axis-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .hide-axes .axis-label {
+      display: none;
+    }
+
+    .cell {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f1f5f9, #cbd5e1);
+      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .cell:hover {
+      transform: scale(1.08);
+    }
+
+    .cell.dot-B {
+      background: radial-gradient(circle at 32% 30%, var(--dot-blue-hi), var(--dot-blue) 55%, #1e3a8a);
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+    }
+
+    .cell.dot-R {
+      background: radial-gradient(circle at 32% 30%, var(--dot-red-hi), var(--dot-red) 55%, #7f1d1d);
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+    }
+
+    .cell.dot-Y {
+      background: radial-gradient(circle at 32% 30%, var(--dot-yellow-hi), var(--dot-yellow) 55%, #a16207);
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.75);
+    }
+
+    .cell.dot-G {
+      background: radial-gradient(circle at 32% 30%, var(--dot-green-hi), var(--dot-green) 55%, #14532d);
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+    }
+
+    .cell.dimmed {
+      opacity: 0.16;
+    }
+
+    /* Toast Message */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Printable Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 1120px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .modal-body.layout-1 {
+      grid-template-columns: 1fr;
+    }
+
+    .modal-body.layout-2 {
+      grid-template-columns: 1fr;
+    }
+
+    .modal-body.layout-4 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .sheet-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .sheet-card h4 {
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+      text-align: center;
+    }
+
+    .sheet-card p {
+      font-size: 0.74rem;
+      color: #475569;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .modal-body.layout-1 .sheet-card h4 {
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+    }
+
+    .modal-body.layout-1 .sheet-card p {
+      font-size: 1rem;
+      margin-bottom: 14px;
+    }
+
+    .modal-body.layout-2 .sheet-card h4,
+    .modal-body.layout-4 .sheet-card h4 {
+      font-size: 1.05rem;
+    }
+
+    .modal-body.layout-2 .sheet-card p,
+    .modal-body.layout-4 .sheet-card p {
+      font-size: 0.85rem;
+    }
+
+    @media print {
+      header, .workspace, .toast {
+        display: none !important;
+      }
+      .modal-backdrop {
+        position: static;
+        background: none;
+        padding: 0;
+        display: block !important;
+      }
+      .modal-card {
+        max-height: none;
+        box-shadow: none;
+      }
+      .modal-header {
+        display: none !important;
+      }
+      .modal-body {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        padding: 0;
+        overflow: visible;
+      }
+      .modal-body.layout-1 {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+      .modal-body.layout-1 .sheet-card {
+        min-height: 94vh;
+        page-break-after: always;
+        break-after: page;
+      }
+      .modal-body.layout-1 .sheet-card:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .modal-body.layout-2 {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .modal-body.layout-2 .sheet-card {
+        min-height: 46vh;
+      }
+      .modal-body.layout-2 .sheet-card:nth-child(2n) {
+        page-break-after: always;
+        break-after: page;
+      }
+      .modal-body.layout-2 .sheet-card:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .modal-body.layout-4 {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+      .modal-body.layout-4 .sheet-card {
+        min-height: 46vh;
+      }
+      .modal-body.layout-4 .sheet-card:nth-child(4n) {
+        page-break-after: always;
+        break-after: page;
+      }
+      .modal-body.layout-4 .sheet-card:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-badge">14 × 19</div>
+      <div>
+        <h1>Marblestic Magnetic Dot Pattern Studio</h1>
+        <p>30 Classroom-Verified Patterns • Strict Limit: 70 Blue, 15 Red, 15 Yellow, 10 Green (110 Total)</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="toggleAxesBtn" class="active-pill">Grid Numbers: ON</button>
+      <button id="clearBoardBtn">Clear Board</button>
+      <button id="openSheetBtn" class="primary">Printable Pattern Sheet</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Sidebar: Pattern Library -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="filter-tabs">
+          <button class="filter-btn active-pill" data-set="all">All 30</button>
+          <button class="filter-btn" data-set="1">Set 1 (1–10)</button>
+          <button class="filter-btn" data-set="2">Set 2 (11–20)</button>
+          <button class="filter-btn" data-set="3">Set 3 (0–9)</button>
+        </div>
+        <input type="text" id="searchInput" class="search-box" placeholder="Search patterns (e.g., Rocket, Number 5)..." />
+      </div>
+      <div id="patternList" class="pattern-list"></div>
+    </aside>
+
+    <!-- Right Stage: Inventory + Controls + 14x19 Board -->
+    <section class="stage">
+      <!-- Live Dot Inventory Tracker -->
+      <div class="inventory-bar">
+        <div class="inv-item">
+          <div class="inv-header">
+            <span><span class="swatch" style="background: var(--dot-blue);"></span>Blue</span>
+            <span id="count-B">0 / 70</span>
+          </div>
+          <div class="progress-track">
+            <div id="bar-B" class="progress-fill" style="background: var(--dot-blue); width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="inv-item">
+          <div class="inv-header">
+            <span><span class="swatch" style="background: var(--dot-red);"></span>Red</span>
+            <span id="count-R">0 / 15</span>
+          </div>
+          <div class="progress-track">
+            <div id="bar-R" class="progress-fill" style="background: var(--dot-red); width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="inv-item">
+          <div class="inv-header">
+            <span><span class="swatch" style="background: var(--dot-yellow);"></span>Yellow</span>
+            <span id="count-Y">0 / 15</span>
+          </div>
+          <div class="progress-track">
+            <div id="bar-Y" class="progress-fill" style="background: var(--dot-yellow); width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="inv-item">
+          <div class="inv-header">
+            <span><span class="swatch" style="background: var(--dot-green);"></span>Green</span>
+            <span id="count-G">0 / 10</span>
+          </div>
+          <div class="progress-track">
+            <div id="bar-G" class="progress-fill" style="background: var(--dot-green); width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="inv-item">
+          <div class="inv-header">
+            <span>Total Used</span>
+            <span id="count-total">0 / 110</span>
+          </div>
+          <div class="progress-track">
+            <div id="bar-total" class="progress-fill" style="background: #0f172a; width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Color Isolation & Interactive Editor Controls -->
+      <div class="controls-bar">
+        <div class="control-group">
+          <span class="control-label">Color Focus:</span>
+          <button class="focus-btn active-pill" data-focus="ALL">All Colors</button>
+          <button class="focus-btn" data-focus="B">Blue Only</button>
+          <button class="focus-btn" data-focus="R">Red Only</button>
+          <button class="focus-btn" data-focus="Y">Yellow Only</button>
+          <button class="focus-btn" data-focus="G">Green Only</button>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Edit Brush:</span>
+          <button class="paint-btn active-paint" data-brush="B"><span class="swatch" style="background: var(--dot-blue);"></span>Blue</button>
+          <button class="paint-btn" data-brush="R"><span class="swatch" style="background: var(--dot-red);"></span>Red</button>
+          <button class="paint-btn" data-brush="Y"><span class="swatch" style="background: var(--dot-yellow);"></span>Yellow</button>
+          <button class="paint-btn" data-brush="G"><span class="swatch" style="background: var(--dot-green);"></span>Green</button>
+          <button class="paint-btn" data-brush=".">Eraser</button>
+          <button id="strictCapBtn" class="active-pill" title="Prevents placing more dots than your physical board owns">Strict Cap: ON</button>
+        </div>
+      </div>
+
+      <!-- Authentic Yellow Marblestic 14x19 Board -->
+      <div class="toy-wrapper">
+        <div class="toy-frame">
+          <div class="toy-top-bar">
+            <div class="jp-logo-plate" title="Marblestic">
+              <span>マ</span><span>ー</span><span>ブ</span><span>ル</span><span>テ</span><span>ィ</span><span>ッ</span><span>ク</span>
+            </div>
+            <div class="pen-tray" id="activePatternLabel">1. Sailboat on the Sea</div>
+          </div>
+          <div id="gridContainer" class="grid-container">
+            <div id="boardGrid" class="grid-with-axes"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Printable Sheet Modal -->
+  <div id="sheetModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size: 1.05rem;">Printable Classroom Pattern Reference Sheet</h3>
+          <p style="font-size: 0.8rem; color: #475569;">All patterns fit 70 Blue • 15 Red • 15 Yellow • 10 Green</p>
+        </div>
+        <div class="control-group">
+          <button class="sheet-filter active-pill" data-sheet="all">All 30</button>
+          <button class="sheet-filter" data-sheet="1">Set 1 (1–10)</button>
+          <button class="sheet-filter" data-sheet="2">Set 2 (11–20)</button>
+          <button class="sheet-filter" data-sheet="3">Set 3 (0–9)</button>
+        </div>
+        <div class="control-group">
+          <span class="control-label">Per Page:</span>
+          <button class="perpage-btn active-pill" data-perpage="all">All</button>
+          <button class="perpage-btn" data-perpage="1">1 / Page</button>
+          <button class="perpage-btn" data-perpage="2">2 / Page</button>
+          <button class="perpage-btn" data-perpage="4">4 / Page</button>
+          <button class="primary" onclick="window.print()">Print Sheet</button>
+          <button id="closeSheetBtn">Close</button>
+        </div>
+      </div>
+      <div id="sheetGrid" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const ROWS = 14;
+    const COLS = 19;
+    const LIMITS = { B: 70, R: 15, Y: 15, G: 10 };
+
+    const PATTERNS = [
+      {
+        id: 1,
+        set: 1,
+        name: "1. Sailboat on the Sea",
+        grid: [
+          "........B.......YYY",
+          ".......RB.......YYY",
+          "......RRB.Y........",
+          ".....RRRB.YY.......",
+          "....RRRRB.YYY......",
+          "...RRRRRB.YYY......",
+          "........B..........",
+          "...BBBBBBBBBBBBB...",
+          "....BBBBBBBBBBB....",
+          ".....BBBBBBBBB.....",
+          "...................",
+          ".BB...BB...BB...BB.",
+          ".BBBBBBBBBBBBBBBBB.",
+          "....GGGGGGGGGG....."
+        ]
+      },
+      {
+        id: 2,
+        set: 1,
+        name: "2. Cottage House with Garden",
+        grid: [
+          ".........R.........",
+          "........RRR........",
+          ".......RBBBR.......",
+          "......RBBBBBR......",
+          ".....RRBBBBBRR.....",
+          "......BBBBBBB......",
+          "......BYBBBYB......",
+          "......BYBBBYB......",
+          "......BBBBBBB......",
+          "......BBBYBBB......",
+          "......BBBYBBB......",
+          "...Y..BBBYBBB..Y...",
+          "..GG..BBBBBBB..GG..",
+          ".GGG..BBBBBBB..GGG."
+        ]
+      },
+      {
+        id: 3,
+        set: 1,
+        name: "3. Space Rocket Blasting Off",
+        grid: [
+          ".........R.........",
+          "........RRR........",
+          ".......RRRRR.......",
+          ".......BBBBB.......",
+          ".......BBYBB.......",
+          "......BBYYYBB......",
+          "......BBYYYBB......",
+          "......BBBYBBB......",
+          ".....RBBBBBBBR.....",
+          "....RRBBBBBBBRR....",
+          ".....BBBBBBBBB.....",
+          "......BBBBBBB......",
+          ".......YYYYY.......",
+          "....GGGG.Y.GGGG...."
+        ]
+      },
+      {
+        id: 4,
+        set: 1,
+        name: "4. Blooming Flower in a Pot",
+        grid: [
+          "........RRR........",
+          "......RRYYYRR......",
+          "......RRYYYRR......",
+          "........RRR........",
+          ".........G.........",
+          "......GGGGGGG......",
+          ".........G.........",
+          ".........G.........",
+          ".....BBBBBBBBB.....",
+          ".....BBBBBBBBB.....",
+          "......BBBBBBB......",
+          "......BBYYYBB......",
+          ".......BBBBB.......",
+          ".......BBBBB......."
+        ]
+      },
+      {
+        id: 5,
+        set: 1,
+        name: "5. Spouting Blue Whale",
+        grid: [
+          "......B.....B......",
+          ".......B...B.......",
+          "........BBB........",
+          ".....BBBBBBBBB.....",
+          "....BBBBBBBBBBB..BB",
+          "...BBYBBBBBBBBBBBBB",
+          "...BBBBBBBBBBBBB...",
+          "....RRRRRRRRBBB....",
+          ".....RRRRRRR.......",
+          "...................",
+          "...................",
+          "...................",
+          "..G......G......G..",
+          ".GG.....GGG.....GG."
+        ]
+      },
+      {
+        id: 6,
+        set: 1,
+        name: "6. Glowing Sun & Rainbow",
+        grid: [
+          "..Y................",
+          ".YYY...............",
+          "..Y................",
+          "....Y..............",
+          "........RRR........",
+          "......RRYYYRR......",
+          ".....RY.GGG.YR.....",
+          "....RY.G...G.YR....",
+          "....RYG.....GYR....",
+          "...BBBB.....BBBB...",
+          "..BBBBBB...BBBBBB..",
+          "...BBBB.....BBBB...",
+          "...................",
+          "..................."
+        ]
+      },
+      {
+        id: 7,
+        set: 1,
+        name: "7. Steam Train Locomotive",
+        grid: [
+          "...YYY.............",
+          "....YY.............",
+          ".....RR............",
+          ".....BB.....BBBBBB.",
+          ".....BB.....BYYYBB.",
+          "....BBBBBBBBBBBBBB.",
+          "...YBBBBBBBBBBBBBB.",
+          "....BBBBBBBBBBBBBB.",
+          "...RBBBBBBBBBBBBBB.",
+          ".....RR....RR...RR.",
+          ".....RR....RR...RR.",
+          "....GGGGGGGGGG.....",
+          "...................",
+          "..................."
+        ]
+      },
+      {
+        id: 8,
+        set: 1,
+        name: "8. Garden Butterfly",
+        grid: [
+          "...................",
+          "...................",
+          ".......G...G.......",
+          "........G.G........",
+          "....BBB..G..BBB....",
+          "..BBRRBB.G.BBRRBB..",
+          ".BBBRRBBBGBBBRRBBB.",
+          ".BBBBBBBBGBBBBBBBB.",
+          "...BBBBBBGBBBBBB...",
+          "..BBYYYB.G.BYYYBB..",
+          "...BYYYB...BYYYB...",
+          "....BB.......BB....",
+          "...................",
+          "..................."
+        ]
+      },
+      {
+        id: 9,
+        set: 1,
+        name: "9. Tropical Angelfish",
+        grid: [
+          "........RR.........",
+          ".......RRR.........",
+          "......BBYBB........",
+          ".....BBYYBBB.....BB",
+          "....BBBYYBBBB...BBB",
+          "...BGBBYYBBBBBB.BBB",
+          "..RRBBBYYBBBBBB.BBB",
+          "....BBBYYBBBB...BBB",
+          "....BBBYYBBB.....BB",
+          ".....BBYBB.........",
+          ".......RRR.........",
+          "........RR.........",
+          "..G......G......G..",
+          ".GG.....GG......GG."
+        ]
+      },
+      {
+        id: 10,
+        set: 1,
+        name: "10. Royal Gold & Jewel Crown",
+        grid: [
+          "...................",
+          "...................",
+          ".........R.........",
+          "...R....YYY....R...",
+          "..YYY..YBBBY..YYY..",
+          "..YBY.BBBBBBB.YBY..",
+          "..BBBBBBBBBBBBBBB..",
+          "..BRGBRGBRGBRGBRB..",
+          "..BBBBBBBBBBBBBBB..",
+          "..BRGBRGBRGBRGBRB..",
+          "...BBBBBBBBBBBBB...",
+          "...................",
+          "...................",
+          "..................."
+        ]
+      },
+      {
+        id: 11,
+        set: 2,
+        name: "11. Coastal Lighthouse",
+        grid: [
+          "........RRR........",
+          "....YY..YYY..YY....",
+          "..YY....YYY....YY..",
+          ".......RRRRR.......",
+          ".......BBBBB.......",
+          ".......RRRRR.......",
+          "......BBBBBBB......",
+          "......BBBBBBB......",
+          "......BBBRBBB......",
+          "......BBBRBBB......",
+          ".....GGGGGGGGG.....",
+          ".BB..BBBBBBBBB..BB.",
+          "BBBBBBBBBBBBBBBBBBB",
+          "..................."
+        ]
+      },
+      {
+        id: 12,
+        set: 2,
+        name: "12. Friendly Sea Turtle",
+        grid: [
+          "...................",
+          "........GGG........",
+          "........GGG........",
+          "......BBBBBBB......",
+          "....BBBYYBYYBBB....",
+          "...BBBBBBBBBBBBB...",
+          ".....BBBBBBBBB.....",
+          ".....BBRRBRRBB.....",
+          ".....BBRRBRRBB.....",
+          "....BBBBBBBBBBB....",
+          "....BB.BBBBB.BB....",
+          "........GGG........",
+          ".........G.........",
+          "..................."
+        ]
+      },
+      {
+        id: 13,
+        set: 2,
+        name: "13. Hot Air Balloon",
+        grid: [
+          ".......BBBBB.......",
+          ".....BBBBBBBBB.....",
+          "....BRRBBYBBRRB....",
+          "...BBRRRBYBRRRBB...",
+          "....BBBBYYYBBBB....",
+          ".....BBBYYYBBB.....",
+          "......BBYYYBB......",
+          ".......BBYBB.......",
+          "........G.G........",
+          "........G.G........",
+          ".......GGGGG.......",
+          ".......BBYBB.......",
+          ".......BBBBB.......",
+          "..................."
+        ]
+      },
+      {
+        id: 14,
+        set: 2,
+        name: "14. Cute Retro Robot",
+        grid: [
+          ".........R.........",
+          "........RRR........",
+          "......BBBBBBB......",
+          ".....GBYYBYYBG.....",
+          ".....GBBBBBBBG.....",
+          "......BBBRBBB......",
+          "........BBB........",
+          "....BBBBBBBBBBB....",
+          "...RBBBYYYYYBBBR...",
+          "...RBBBYYYYYBBBR...",
+          "....BBBGGGGGBBB....",
+          ".....BBBBBBBBB.....",
+          "......BB...BB......",
+          ".....RRR...RRR....."
+        ]
+      },
+      {
+        id: 15,
+        set: 2,
+        name: "15. Strawberry on a Plate",
+        grid: [
+          ".........G.........",
+          "......GGGGGGG......",
+          ".......G...G.......",
+          "......RRRRRRR......",
+          ".....RRYYYYYRR.....",
+          "......RYYYYYR......",
+          ".......RYYYR.......",
+          ".........Y.........",
+          "..BBBBBBBBBBBBBBB..",
+          "...BBBBBBBBBBBBB...",
+          ".....BBBBBBBBB.....",
+          "...................",
+          "...................",
+          "..................."
+        ]
+      },
+      {
+        id: 16,
+        set: 2,
+        name: "16. Decorated Pine Tree",
+        grid: [
+          ".........Y.........",
+          "........YYY........",
+          ".........Y.........",
+          "........BBB........",
+          ".......GBBBG.......",
+          "......BRBBBRB......",
+          ".....BBYBBBYBB.....",
+          "....GGBBBBBBBGG....",
+          "...BRBBBBYBBBBRB...",
+          "..GGBBBBBBBBBBBGG..",
+          ".BBBYBBBBYBBBBYBBB.",
+          "........RRR........",
+          "........RRR........",
+          ".......RRRRR......."
+        ]
+      },
+      {
+        id: 17,
+        set: 2,
+        name: "17. Crescent Moon & Stars",
+        grid: [
+          "...................",
+          "......BBBB..Y......",
+          "....BBBBBB.....Y...",
+          "...BBBBBB.....YYY..",
+          "..BBBBBB.......Y...",
+          "..BBBBB............",
+          "..BBBBB....R.......",
+          "..BBBBB...RRR......",
+          "..BBBBB....R.......",
+          "..BBBBBB.......G...",
+          "...BBBBBB.....GGG..",
+          "....BBBBBB.....G...",
+          "......BBBB..Y......",
+          "..................."
+        ]
+      },
+      {
+        id: 18,
+        set: 2,
+        name: "18. Racing Car",
+        grid: [
+          "...................",
+          "...................",
+          "...................",
+          "..RR...............",
+          "...B....BBBB.......",
+          "...B...BYYYYB......",
+          "..BBBBBBBBBBBBBB...",
+          ".RRRRRRRRRRRRRBBYY.",
+          ".BBBBBBBBBBBBBBBB..",
+          "...BBB.......BBB...",
+          "...BYB.......BYB...",
+          "...BBB.......BBB...",
+          "...................",
+          "..................."
+        ]
+      },
+      {
+        id: 19,
+        set: 2,
+        name: "19. Cute Forest Owl",
+        grid: [
+          ".....B.......B.....",
+          ".....BBBBBBBBB.....",
+          "....BBYYYBYYYBB....",
+          "....BBYBYBYBYBB....",
+          "....BBBBBRBBBBB....",
+          "...BBBBBBBBBBBBB...",
+          "...BBBRRRRRRRBBB...",
+          "....BBBBRRRBBBB....",
+          ".....BBBBBBBBB.....",
+          "......YY...YY......",
+          ".....GGGGGGGGG.....",
+          "...................",
+          "...................",
+          "..................."
+        ]
+      },
+      {
+        id: 20,
+        set: 2,
+        name: "20. Cute Bunny Rabbit",
+        grid: [
+          "......BB...BB......",
+          "......BR...RB......",
+          "......BR...RB......",
+          "......BR...RB......",
+          ".....BBBBBBBBB.....",
+          ".....BBYBBBYBB.....",
+          ".....BBBBRBBBB.....",
+          "......BBBBBBB......",
+          ".....BBRRRRRBB.....",
+          "....BBBBRRRBBBB....",
+          ".....BBBBBBBBB.....",
+          ".....BBB...BBB.....",
+          "..Y.............Y..",
+          ".GGGG..G...G..GGGG."
+        ]
+      },
+      {
+        id: 21,
+        set: 3,
+        name: "21. Number 0",
+        grid: [
+          "...................",
+          "...................",
+          ".......BBBBB.......",
+          "......BBBBBBB......",
+          "......BB...BB......",
+          "......BB...BB......",
+          "......BB...BB......",
+          "......BB...BB......",
+          "......BB...BB......",
+          "......BB...BB......",
+          "......BBBBBBB......",
+          ".......BBBBB.......",
+          "...................",
+          "..................."
+        ]
+      },
+      {
+        id: 22,
+        set: 3,
+        name: "22. Number 1",
+        grid: [
+          "...................",
+          "...................",
+          "........BBB........",
+          ".......BBBB........",
+          "......BBBBB........",
+          "........BBB........",
+          "........BBB........",
+          "........BBB........",
+          "........BBB........",
+          "........BBB........",
+          "......BBBBBBB......",
+          "......BBBBBBB......",
+          "...................",
+          "..................."
+        ]
+      },
+      {
+        id: 23,
+        set: 3,
+        name: "23. Number 2",
+        grid: [
+          "...................",
+          "...................",
+          ".......BBBBB.......",
+          "......BBBBBBB......",
+          "......BB...BB......",
+          "...........BB......",
+          ".........BBB.......",
+          "........BBB........",
+          ".......BBB.........",
+          "......BBB..........",
+          "......BBBBBBB......",
+          "......BBBBBBB......",
+          "...................",
+          "..................."
+        ]
+      },
+      {
+        id: 24,
+        set: 3,
+        name: "24. Number 3",
+        grid: [
+          "...................",
+          "...................",
+          ".......BBBBB.......",
+          "......BBBBBBB......",
+          "......BB...BB......",
+          "...........BB......",
+          "........BBBB.......",
+          "........BBBB.......",
+          "...........BB......",
+          "......BB...BB......",
+          "......BBBBBBB......",
+          ".......BBBBB.......",
+          "...................",
+          "..................."
+        ]
+      },
+      {
+        id: 25,
+        set: 3,
+        name: "25. Number 4",
+        grid: [
+          "...................",
+          "...................",
+          ".........BBBB......",
+          "........BBBBB......",
+          ".......BBB.BB......",
+          "......BBB..BB......",
+          "......BB...BB......",
+          "......BBBBBBB......",
+          "......BBBBBBB......",
+          "...........BB......",
+          "...........BB......",
+          "...........BB......",
+          "...................",
+          "..................."
+        ]
+      },
+      {
+        id: 26,
+        set: 3,
+        name: "26. Number 5",
+        grid: [
+          "...................",
+          "...................",
+          "......BBBBBBB......",
+          "......BBBBBBB......",
+          "......BB...........",
+          "......BBBBBB.......",
+          "......BBBBBBB......",
+          "...........BB......",
+          "...........BB......",
+          "......BB...BB......",
+          "......BBBBBBB......",
+          ".......BBBBB.......",
+          "...................",
+          "..................."
+        ]
+      },
+      {
+        id: 27,
+        set: 3,
+        name: "27. Number 6",
+        grid: [
+          "...................",
+          "...................",
+          ".......BBBBB.......",
+          "......BBBBBBB......",
+          "......BB...........",
+          "......BB...........",
+          "......BBBBBB.......",
+          "......BBBBBBB......",
+          "......BB...BB......",
+          "......BB...BB......",
+          "......BBBBBBB......",
+          ".......BBBBB.......",
+          "...................",
+          "..................."
+        ]
+      },
+      {
+        id: 28,
+        set: 3,
+        name: "28. Number 7",
+        grid: [
+          "...................",
+          "...................",
+          "......BBBBBBB......",
+          "......BBBBBBB......",
+          "......BB...BB......",
+          "..........BB.......",
+          ".........BB........",
+          "........BB.........",
+          "........BB.........",
+          "........BB.........",
+          "........BB.........",
+          "........BB.........",
+          "...................",
+          "..................."
+        ]
+      },
+      {
+        id: 29,
+        set: 3,
+        name: "29. Number 8",
+        grid: [
+          "...................",
+          "...................",
+          ".......BBBBB.......",
+          "......BBBBBBB......",
+          "......BB...BB......",
+          "......BB...BB......",
+          ".......BBBBB.......",
+          ".......BBBBB.......",
+          "......BB...BB......",
+          "......BB...BB......",
+          "......BBBBBBB......",
+          ".......BBBBB.......",
+          "...................",
+          "..................."
+        ]
+      },
+      {
+        id: 30,
+        set: 3,
+        name: "30. Number 9",
+        grid: [
+          "...................",
+          "...................",
+          ".......BBBBB.......",
+          "......BBBBBBB......",
+          "......BB...BB......",
+          "......BB...BB......",
+          "......BBBBBBB......",
+          ".......BBBBBB......",
+          "...........BB......",
+          "...........BB......",
+          "......BBBBBBB......",
+          ".......BBBBB.......",
+          "...................",
+          "..................."
+        ]
+      }
+    ];
+
+    let currentGrid = [];
+    let selectedPatternId = 1;
+    let activeSetFilter = "all";
+    let activeSheetSet = "all";
+    let activePerPage = "all";
+    let searchQuery = "";
+    let focusColor = "ALL";
+    let brushColor = "B";
+    let strictCap = true;
+    let showAxes = true;
+    let isMouseDown = false;
+
+    const COLOR_HEX = {
+      B: "#1d4ed8",
+      R: "#dc2626",
+      Y: "#eab308",
+      G: "#16a34a"
+    };
+
+    function countDots(grid) {
+      const counts = { B: 0, R: 0, Y: 0, G: 0, total: 0 };
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const ch = grid[r][c];
+          if (counts[ch] !== undefined) {
+            counts[ch]++;
+            counts.total++;
+          }
+        }
+      }
+      return counts;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function drawMiniCanvas(canvas, grid, scale = 4) {
+      canvas.width = COLS * scale + 4;
+      canvas.height = ROWS * scale + 4;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const ch = grid[r][c];
+          const cx = 2 + c * scale + scale / 2;
+          const cy = 2 + r * scale + scale / 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, scale * 0.38, 0, Math.PI * 2);
+          ctx.fillStyle = COLOR_HEX[ch] || "#e2e8f0";
+          ctx.fill();
+        }
+      }
+    }
+
+    function renderPatternList() {
+      const listEl = document.getElementById("patternList");
+      listEl.innerHTML = "";
+
+      const filtered = PATTERNS.filter((p) => {
+        const matchesSet = activeSetFilter === "all" || String(p.set) === activeSetFilter;
+        const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchesSet && matchesSearch;
+      });
+
+      filtered.forEach((pattern) => {
+        const counts = countDots(pattern.grid);
+        const card = document.createElement("button");
+        card.className = "pattern-card" + (pattern.id === selectedPatternId ? " selected" : "");
+
+        const canvas = document.createElement("canvas");
+        canvas.className = "mini-canvas";
+        drawMiniCanvas(canvas, pattern.grid, 4);
+
+        const meta = document.createElement("div");
+        meta.className = "pattern-meta";
+        meta.innerHTML = `
+          <div class="pattern-title">${pattern.name}</div>
+          <div class="pattern-counts">${counts.B}B • ${counts.R}R • ${counts.Y}Y • ${counts.G}G (${counts.total})</div>
+          <span class="exact-badge">✓ Exact Fit</span>
+        `;
+
+        card.appendChild(canvas);
+        card.appendChild(meta);
+        card.addEventListener("click", () => loadPattern(pattern.id));
+        listEl.appendChild(card);
+      });
+    }
+
+    function updateInventoryUI() {
+      const counts = countDots(currentGrid);
+      ["B", "R", "Y", "G"].forEach((color) => {
+        const used = counts[color];
+        const max = LIMITS[color];
+        document.getElementById(`count-${color}`).textContent = `${used} / ${max}`;
+        const pct = Math.min(100, (used / max) * 100);
+        document.getElementById(`bar-${color}`).style.width = `${pct}%`;
+      });
+      document.getElementById("count-total").textContent = `${counts.total} / 110`;
+      document.getElementById("bar-total").style.width = `${Math.min(100, (counts.total / 110) * 100)}%`;
+    }
+
+    function renderBoard() {
+      const boardEl = document.getElementById("boardGrid");
+      boardEl.innerHTML = "";
+
+      // Top-left corner spacer + column numbers 1..19
+      const corner = document.createElement("div");
+      corner.className = "axis-label";
+      boardEl.appendChild(corner);
+
+      for (let c = 1; c <= COLS; c++) {
+        const colLbl = document.createElement("div");
+        colLbl.className = "axis-label";
+        colLbl.textContent = c;
+        boardEl.appendChild(colLbl);
+      }
+
+      for (let r = 0; r < ROWS; r++) {
+        const rowLbl = document.createElement("div");
+        rowLbl.className = "axis-label";
+        rowLbl.textContent = r + 1;
+        boardEl.appendChild(rowLbl);
+
+        for (let c = 0; c < COLS; c++) {
+          const val = currentGrid[r][c];
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          if (val !== ".") {
+            cell.classList.add(`dot-${val}`);
+            if (focusColor !== "ALL" && focusColor !== val) {
+              cell.classList.add("dimmed");
+            }
+          }
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+
+          cell.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            isMouseDown = true;
+            paintCell(r, c, true);
+          });
+
+          cell.addEventListener("mouseenter", () => {
+            if (isMouseDown) paintCell(r, c, false);
+          });
+
+          boardEl.appendChild(cell);
+        }
+      }
+
+      updateInventoryUI();
+    }
+
+    function paintCell(r, c, allowToggleOff) {
+      const existing = currentGrid[r][c];
+      let nextVal = brushColor;
+
+      if (allowToggleOff && existing === brushColor) {
+        nextVal = ".";
+      }
+
+      if (nextVal === existing) return;
+
+      if (strictCap && nextVal !== ".") {
+        const counts = countDots(currentGrid);
+        if (counts[nextVal] >= LIMITS[nextVal]) {
+          showToast(`Max ${LIMITS[nextVal]} ${nextVal === "B" ? "Blue" : nextVal === "R" ? "Red" : nextVal === "Y" ? "Yellow" : "Green"} dots reached!`);
+          return;
+        }
+      }
+
+      currentGrid[r][c] = nextVal;
+      document.getElementById("activePatternLabel").textContent = "Custom / Edited Board";
+      renderBoard();
+    }
+
+    function loadPattern(id) {
+      const pattern = PATTERNS.find((p) => p.id === id);
+      if (!pattern) return;
+      selectedPatternId = id;
+      currentGrid = pattern.grid.map((row) => row.split(""));
+      document.getElementById("activePatternLabel").textContent = pattern.name;
+      renderPatternList();
+      renderBoard();
+    }
+
+    function renderPrintableSheet(sheetSet = activeSheetSet, perPage = activePerPage) {
+      activeSheetSet = sheetSet;
+      activePerPage = perPage;
+      const container = document.getElementById("sheetGrid");
+      container.innerHTML = "";
+      container.className = "modal-body";
+      if (perPage !== "all") {
+        container.classList.add(`layout-${perPage}`);
+      }
+
+      const scaleMap = {
+        all: 10,
+        "1": 22,
+        "2": 15,
+        "4": 12
+      };
+      const canvasScale = scaleMap[perPage] || 10;
+
+      const list = PATTERNS.filter((p) => sheetSet === "all" || String(p.set) === sheetSet);
+      list.forEach((p) => {
+        const counts = countDots(p.grid);
+        const card = document.createElement("div");
+        card.className = "sheet-card";
+
+        const title = document.createElement("h4");
+        title.textContent = p.name;
+
+        const sub = document.createElement("p");
+        sub.textContent = `${counts.B}B • ${counts.R}R • ${counts.Y}Y • ${counts.G}G`;
+
+        const canvas = document.createElement("canvas");
+        canvas.style.border = "2px solid #ca8a04";
+        canvas.style.borderRadius = "6px";
+        canvas.style.maxWidth = "100%";
+        drawMiniCanvas(canvas, p.grid, canvasScale);
+
+        card.appendChild(title);
+        card.appendChild(sub);
+        card.appendChild(canvas);
+        container.appendChild(card);
+      });
+    }
+
+    // Event Listeners
+    document.addEventListener("mouseup", () => {
+      isMouseDown = false;
+    });
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active-pill"));
+        btn.classList.add("active-pill");
+        activeSetFilter = btn.dataset.set;
+        renderPatternList();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderPatternList();
+    });
+
+    document.querySelectorAll(".focus-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".focus-btn").forEach((b) => b.classList.remove("active-pill"));
+        btn.classList.add("active-pill");
+        focusColor = btn.dataset.focus;
+        renderBoard();
+      });
+    });
+
+    document.querySelectorAll(".paint-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".paint-btn").forEach((b) => b.classList.remove("active-paint"));
+        btn.classList.add("active-paint");
+        brushColor = btn.dataset.brush;
+      });
+    });
+
+    document.getElementById("strictCapBtn").addEventListener("click", (e) => {
+      strictCap = !strictCap;
+      e.target.textContent = `Strict Cap: ${strictCap ? "ON" : "OFF"}`;
+      e.target.classList.toggle("active-pill", strictCap);
+    });
+
+    document.getElementById("toggleAxesBtn").addEventListener("click", (e) => {
+      showAxes = !showAxes;
+      e.target.textContent = `Grid Numbers: ${showAxes ? "ON" : "OFF"}`;
+      e.target.classList.toggle("active-pill", showAxes);
+      document.getElementById("gridContainer").classList.toggle("hide-axes", !showAxes);
+    });
+
+    document.getElementById("clearBoardBtn").addEventListener("click", () => {
+      currentGrid = Array.from({ length: ROWS }, () => Array(COLS).fill("."));
+      selectedPatternId = null;
+      document.getElementById("activePatternLabel").textContent = "Blank Board (Click indents to draw)";
+      renderPatternList();
+      renderBoard();
+    });
+
+    document.getElementById("openSheetBtn").addEventListener("click", () => {
+      renderPrintableSheet(activeSheetSet, activePerPage);
+      document.getElementById("sheetModal").classList.add("open");
+    });
+
+    document.getElementById("closeSheetBtn").addEventListener("click", () => {
+      document.getElementById("sheetModal").classList.remove("open");
+    });
+
+    document.querySelectorAll(".sheet-filter").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".sheet-filter").forEach((b) => b.classList.remove("active-pill"));
+        btn.classList.add("active-pill");
+        renderPrintableSheet(btn.dataset.sheet, activePerPage);
+      });
+    });
+
+    document.querySelectorAll(".perpage-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".perpage-btn").forEach((b) => b.classList.remove("active-pill"));
+        btn.classList.add("active-pill");
+        renderPrintableSheet(activeSheetSet, btn.dataset.perpage);
+      });
+    });
+
+    // Initialize with Pattern 1
+    loadPattern(1);
+  </script>
+</body>
+</html>
